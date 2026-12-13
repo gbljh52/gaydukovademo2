@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alone at home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="d-flex flex-column">
+    <img class="bg" src="media/images/home/259878452.jpg" alt="">
+    <header class="d-flex justify-content-between align-items-center m-3">
+        <a href="index.html"><img src="media/images/wooden barrel for logo/logo1.png" width="100" height="100" alt="логотип"></a>
+        <nav class="d-flex gap-5">
+            <a class="text-light fs-4 text-decoration-none" href="index.html#promo">Акции</a>
+            <a class="text-light fs-4 text-decoration-none" href="index.html#search">Поиск</a>
+            <a class="text-light fs-4 text-decoration-none" href="reserve.html">Забронировать</a>
+        </nav>
+        <a href="index.html#subscribe"><button class="btn btn-warning">...</button></a>
+    </header>
+
+    <main class="py-5 d-flex flex-column align-items-center">
+        <div class="block">
+            <h1 class="text-center mb-4">Результаты поиска</h1>
+            <p class="text-center" id="info"></p>
+            <div id="list" class="d-flex flex-column gap-3"></div>
+            <div class="text-center mt-4">
+                <button class="btn btn-warning btn-lg" id="next" disabled>Выбрать дом-бочку</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-center p-4 mt-auto">
+        <h4>Телефон: 8 (800) 100-10-10</h4>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const p = getParams();
+        document.getElementById("info").innerText =
+            "Регион: " + (p.region || "любой") + " | " + p.checkin + " — " + p.checkout + " | Человек: " + p.people;
+
+        let chosen = null;
+        const list = document.getElementById("list");
+        const found = camps.filter(c => !p.region || c.region === p.region);
+
+        if (found.length == 0) list.innerHTML = '<h4 class="text-center">Ничего не найдено</h4>';
+
+        found.forEach(c => {
+            const free = c.total - c.busy.length;
+            list.innerHTML += `
+            <label class="box d-flex align-items-center gap-3" style="cursor:pointer">
+                <input class="form-check-input" type="radio" name="camp" value="${c.id}">
+                <div class="flex-grow-1">
+                    <h5>${c.name}</h5>
+                    <div>Регион: ${c.region}</div>
+                    <div>Адрес: ${c.address}</div>
+                    <div>Заселение: ${p.checkin} &nbsp; Выселение: ${p.checkout}</div>
+                </div>
+                <div class="text-center"><div class="fs-1">${free}</div><small>свободно домов-бочек</small></div>
+            </label>`;
+        });
+
+        document.querySelectorAll("[name=camp]").forEach(r => r.onchange = () => {
+            chosen = r.value;
+            document.getElementById("next").disabled = false;
+        });
+        document.getElementById("next").onclick = () => {
+            location.href = "seat.html?camp=" + chosen + "&region=" + encodeURIComponent(p.region) +
+                "&checkin=" + p.checkin + "&checkout=" + p.checkout + "&people=" + p.people;
+        };
+    </script>
+</body>
+
+</html>
